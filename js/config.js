@@ -108,6 +108,20 @@ const BEERS = [
     prices:{unit:15000, four:54000}
   },
   {
+    id:'turpial',
+    name:'Turpial',
+    latin:'Icterus icterus',
+    style:'Witbier Naranja',
+    color:'#F7931E',
+    abv:'5%', ibu:'15', ebc:'7',
+    description:'El turpial prefiere la fruta en la rama, fresca y sin esperar. Una witbier de trigo y avena con cáscara de naranja dulce y amarga, acidez cítrica ligera, especias de levadura belga y un cuerpo suave que termina limpio.',
+    ingredients:['Malta de Cebada, Malta de Trigo, Malta de Avena','Lúpulos Centennial, Hallertau Tradition','Levadura Ale','Cáscaras de Naranja'],
+    pairing:['Cheesecake','Curry','Huevos'],
+    tag:'Edición limitada',
+    limited:true,
+    prices:{unit:15000, four:54000}
+  },
+  {
     id:'ranadorada',
     name:'Rana Dorada',
     latin:'Phyllobates terribilis',
