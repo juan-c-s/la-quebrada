@@ -105,6 +105,20 @@ const BEERS = [
     prices:{unit:15000, four:54000}
   },
   {
+    id:'guatin',
+    name:'Guatín',
+    latin:'Dasyprocta punctata',
+    style:'Amber Ale Canela',
+    color:'#B3202A',
+    abv:'5.7%', ibu:'30', ebc:'30',
+    description:'Cuerpo maltoso, dulzura de caramelo, canela cálida y un fondo de galleta tostada. Una reserva para las noches de diciembre.',
+    ingredients:['Malta de Cebada','Lúpulos Centennial','Levadura Ale','Canela'],
+    pairing:['Lechona','Natilla','Buñuelos'],
+    tag:'Edición limitada',
+    limited:true,
+    prices:{unit:15000, four:54000}
+  },
+  {
     id:'ranadorada',
     name:'Rana Dorada',
     latin:'Phyllobates terribilis',
@@ -119,14 +133,21 @@ const BEERS = [
   }
 ];
 
-// Combo promocional — precio fijo, queda fuera del carrito y del descuento de 4-pack.
-// Se oculta solo después de `expires` (fin del 30 de noviembre, hora de Colombia).
+// Combo — precio fijo, queda fuera del carrito y del descuento de 4-pack.
+// `items`: cervezas fijas · `pick`: cuántas cervezas elige el cliente · `extras`: cosas que no son cerveza.
+// Se oculta solo después de `expires` (fin del 23 de diciembre, hora de Colombia).
 const COMBO = {
-  name:'Combo Promocional',
-  items:[{id:'murcielago', qty:2}, {id:'salamandra', qty:2}],
-  price:42000,
-  expires:'2026-11-30T23:59:59-05:00',
-  validUntil:'30 de noviembre'
+  name:'Regala Cerveza',
+  badge:'Combo navideño',
+  headline:['Regala', 'Cerveza'],
+  color:'#3A8F5B',
+  items:[{id:'guatin', qty:1}],
+  pick:2,
+  extras:[{qty:1, name:'Vaso cervecero'}],
+  note:'El regalo perfecto para esta Navidad.',
+  price:50000,
+  expires:'2026-12-23T23:59:59-05:00',
+  validUntil:'23 de diciembre o hasta agotar existencias'
 };
 
 const PACK = 4; // tamaño del paquete

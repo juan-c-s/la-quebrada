@@ -153,6 +153,15 @@ main{position:relative;z-index:2;max-width:1080px;margin:0 auto;padding:26px 20p
 .combo-price{font-size:clamp(46px,9vw,68px);font-weight:800;line-height:1}
 .combo-save{align-self:flex-start;padding:8px 18px;border:2px solid var(--ink);border-radius:16px;background:#7FA6F0;font-weight:800;font-size:15px;text-align:center}
 .combo-until{font-size:12px;opacity:.65}
+.combo-extra{font-weight:700;font-size:17px}
+.combo-select{
+  flex:1;min-width:0;border:2px solid var(--ink);border-radius:6px;background:var(--cream-2);
+  padding:10px 12px;font-family:'Glacial Indifference',sans-serif;font-size:15px;color:var(--ink);
+}
+.combo-select:focus{outline:none;background:#fff}
+.combo-note{margin-top:14px;font-size:14px;font-weight:600}
+.combo-hint{font-size:12px;font-weight:600;opacity:.75}
+.combo-hint[hidden]{display:none}
 @media (min-width:760px){
   .combo-main{flex-direction:row}
   .combo-main .beer-top{flex:1.55;border-bottom:none;border-right:2px solid var(--ink)}

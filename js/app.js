@@ -64,39 +64,54 @@ function medalStar(b, size){
   </svg>`;
 }
 
-/* ---------- combo promocional ----------
-   El precio "normal" sale de los precios de 4-pack de cada cerveza, así que
-   si cambian los precios en config.js el ahorro se recalcula solo. */
+/* ---------- combo ----------
+   Cervezas fijas (COMBO.items), cervezas a elección del cliente (COMBO.pick,
+   se eligen en menús desplegables) y extras sin cerveza (COMBO.extras, ej. un vaso).
+   Si el combo solo tiene cervezas fijas, el "normal" sale de los precios de 4-pack
+   y el ahorro se recalcula solo; con picks/extras no se muestra ahorro. */
 const comboActive = () => Date.now() <= new Date(COMBO.expires).getTime();
 const comboBeers = () => COMBO.items.map(i => ({...i, beer: BEERS.find(b => b.id === i.id)}));
+const comboPicks = () => COMBO.pick || 0;
+const comboPickable = () => BEERS.filter(b => !b.soldOut && !b.comingSoon);
 const comboRegular = () => comboBeers().reduce((s, i) => s + i.qty * packUnit(i.beer), 0);
-const comboSoldOut = () => comboBeers().some(i => i.beer.soldOut);
+const comboSoldOut = () => comboBeers().some(i => i.beer.soldOut) || (comboPicks() > 0 && comboPickable().length === 0);
 
 function comboHTML(){
   if(!comboActive()) return '';
   const rows = comboBeers();
   const regular = comboRegular();
-  const saved = regular - COMBO.price;
+  const saved = (comboPicks() || COMBO.extras) ? 0 : regular - COMBO.price;
   const out = comboSoldOut();
+  const options = comboPickable().map(b => `<option value="${b.id}">${b.name} — ${b.style}</option>`).join('');
   return `
   <div class="card beer combo${out ? ' sold-out' : ''}">
     <div class="combo-main">
       <div class="beer-top" style="cursor:default">
-        ${wave('#7FA6F0')}
-        <div class="badge">${COMBO.name}</div>
+        ${wave(COMBO.color || '#7FA6F0')}
+        <div class="badge">${COMBO.badge || COMBO.name}</div>
         <div class="combo-headline">
-          <span style="color:#AB8800">4 Cervezas</span>
-          <span style="color:#868686">2 Medallas</span>
-          <span style="color:#975100">1 Precio</span>
+          ${COMBO.headline.map(l => `<span>${l}</span>`).join('')}
         </div>
         <div class="combo-items">
           ${rows.map(i => `<div class="combo-item">
             <span class="combo-qty">${i.qty}×</span>
-            <span class="script combo-name" style="color:${i.beer.id === 'salamandra' ? '#FF6A1A' : 'var(--ink)'}">${i.beer.name}</span>
+            <span class="script combo-name">${i.beer.name}</span>
             <span class="combo-style">${i.beer.style}</span>
             ${i.beer.medal ? `<span class="combo-medal">${medalStar(i.beer, 18)} Medalla de ${i.beer.medal.label}</span>` : ''}
           </div>`).join('')}
+          ${Array.from({length: comboPicks()}, (_, n) => `<div class="combo-item">
+            <span class="combo-qty">1×</span>
+            <select class="combo-select" aria-label="Cerveza a tu elección ${n + 1}">
+              <option value="" disabled selected>Cerveza a tu elección</option>
+              ${options}
+            </select>
+          </div>`).join('')}
+          ${(COMBO.extras || []).map(e => `<div class="combo-item">
+            <span class="combo-qty">${e.qty}×</span>
+            <span class="combo-extra">${e.name}</span>
+          </div>`).join('')}
         </div>
+        ${COMBO.note ? `<div class="combo-note">${COMBO.note}</div>` : ''}
       </div>
       <div class="beer-buy combo-buy">
         ${saved > 0 ? `<div class="combo-was">${money(regular)}</div>` : ''}
@@ -104,7 +119,8 @@ function comboHTML(){
         ${saved > 0 ? `<div class="combo-save">Ahorras ${money(saved)}</div>` : ''}
         ${out
           ? `<div class="soon-label">Agotado</div>`
-          : `<a class="btn" id="combo-order" target="_blank" rel="noopener noreferrer">Pedir combo por WhatsApp</a>`}
+          : `<a class="btn disabled" id="combo-order" aria-disabled="true" target="_blank" rel="noopener noreferrer">Pedir combo por WhatsApp</a>
+        ${comboPicks() ? `<div class="combo-hint" id="combo-hint">Elige tus ${comboPicks()} cervezas para poder pedir.</div>` : ''}`}
         <div class="combo-until">Válido hasta el ${COMBO.validUntil}</div>
       </div>
     </div>
@@ -168,10 +184,27 @@ function deliveryBlock(){
 function updateComboLink(){
   const a = document.getElementById('combo-order');
   if(!a) return;
-  const items = comboBeers().map(i => `${i.qty} × ${i.beer.name}`).join(' + ');
-  a.href = whatsappLink(`Hola! Quiero pedir el ${COMBO.name} (${items}) por ${money(COMBO.price)}.\n\n${deliveryBlock()}`);
+  const picked = [...document.querySelectorAll('.combo-select')].map(s => BEERS.find(b => b.id === s.value)).filter(Boolean);
+  const ready = picked.length === comboPicks();
+  const hint = document.getElementById('combo-hint');
+  if(hint) hint.hidden = ready;
+  if(!ready){
+    a.classList.add('disabled');
+    a.setAttribute('aria-disabled', 'true');
+    a.removeAttribute('href');
+    return;
+  }
+  a.classList.remove('disabled');
+  a.removeAttribute('aria-disabled');
+  const items = [
+    ...comboBeers().map(i => `${i.qty} × ${i.beer.name}`),
+    ...picked.map(b => `1 × ${b.name}`),
+    ...(COMBO.extras || []).map(e => `${e.qty} × ${e.name}`)
+  ].join(' + ');
+  a.href = whatsappLink(`Hola! Quiero pedir el Combo ${COMBO.name} (${items}) por ${money(COMBO.price)}.\n\n${deliveryBlock()}`);
 }
 updateComboLink();
+document.querySelectorAll('.combo-select').forEach(s => s.onchange = updateComboLink);
 document.querySelectorAll('input[name="delivery"]').forEach(r => r.onchange = () => { render(); updateComboLink(); });
 
 function orderMessage(){
