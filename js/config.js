@@ -111,7 +111,7 @@ const BEERS = [
     style:'Amber Ale Canela',
     color:'#B3202A',
     abv:'5.7%', ibu:'30', ebc:'30',
-    description:'Cuerpo maltoso, dulzura de caramelo, canela cálida y un fondo de galleta tostada. Una reserva para las noches de diciembre.',
+    description:'Guarda semillas bajo tierra para los tiempos de escasez. Cuerpo maltoso, dulzura de caramelo, canela cálida y un fondo de galleta tostada. Una reserva para las noches de diciembre.',
     ingredients:['Malta de Cebada','Lúpulos Centennial','Levadura Ale','Canela'],
     pairing:['Lechona','Natilla','Buñuelos'],
     tag:'Edición limitada',
